@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Launchpad | Task board</title>
     <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
   </head>
   <body>
     <main>
@@ -15,12 +16,17 @@
       </header>
       <section aria-labelledby="tasks-heading">
         <h2 id="tasks-heading">Launch checklist</h2>
-        <p class="notice">Static preview: task interaction arrives in the demo stack.</p>
-        <ul class="tasks">
-          <li><span class="badge">Done</span> Define the mission</li>
-          <li><span class="badge pending">To do</span> Build the launch sequence</li>
-          <li><span class="badge pending">To do</span> Share with the crew</li>
-        </ul>
+        <p id="progress" class="progress" aria-live="polite">Loading tasks…</p>
+        <progress id="progress-bar" max="1" value="0" aria-hidden="true" hidden></progress>
+        <fieldset id="filters" class="filters" disabled>
+          <legend>Show</legend>
+          <label><input type="radio" name="filter" value="all" checked> All</label>
+          <label><input type="radio" name="filter" value="open"> Open</label>
+          <label><input type="radio" name="filter" value="done"> Done</label>
+        </fieldset>
+        <ul id="task-list" class="tasks"></ul>
+        <p id="error" class="error" role="alert" hidden></p>
+        <noscript><p class="error">Launchpad needs JavaScript to load and update tasks.</p></noscript>
       </section>
       <footer>
         <p>Model, API, interface: three focused pull requests, one launch.</p>

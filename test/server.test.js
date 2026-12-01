@@ -19,7 +19,7 @@ after(async () => {
   });
 });
 
-test('serves an accessible static task board and its stylesheet', async () => {
+test('serves the accessible task board shell and its assets', async () => {
   const response = await fetch(base);
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type'), /text\/html/);
@@ -27,10 +27,16 @@ test('serves an accessible static task board and its stylesheet', async () => {
   assert.match(html, /<html lang="en">/);
   assert.match(html, /<h1>Launchpad<\/h1>/);
   assert.match(html, /aria-labelledby="tasks-heading"/);
-  assert.match(html, /Define the mission/);
+  assert.match(html, /aria-live="polite"/);
+  assert.match(html, /<script type="module" src="\/app.js"><\/script>/);
   const css = await fetch(`${base}/styles.css`);
   assert.equal(css.status, 200);
   assert.match(css.headers.get('content-type'), /text\/css/);
+  for (const script of ['/app.js', '/board.js']) {
+    const response = await fetch(`${base}${script}`);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('content-type'), /text\/javascript/);
+  }
 });
 
 test('reports health without an external service', async () => {

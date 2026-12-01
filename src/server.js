@@ -2,16 +2,21 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createTaskStore } from './tasks.js';
 
+const assetTypes = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+};
+
 const assets = new Map([
-  ['/', {
-    type: 'text/html; charset=utf-8',
-    body: readFileSync(new URL('../public/index.html', import.meta.url)),
-  }],
-  ['/styles.css', {
-    type: 'text/css; charset=utf-8',
-    body: readFileSync(new URL('../public/styles.css', import.meta.url)),
-  }],
-]);
+  ['/', 'index.html'],
+  ['/styles.css', 'styles.css'],
+  ['/app.js', 'app.js'],
+  ['/board.js', 'board.js'],
+].map(([path, file]) => [path, {
+  type: assetTypes[file.slice(file.lastIndexOf('.'))],
+  body: readFileSync(new URL(`../public/${file}`, import.meta.url)),
+}]));
 
 const MAX_BODY_BYTES = 1024;
 

@@ -40,8 +40,10 @@ repeat-run recipe with unique branch names and an explicitly optional merge demo
 | --- | --- |
 | `src/index.js` | Local server startup and port configuration |
 | `src/server.js` | HTTP server factory, static assets, health endpoint |
+| `src/tasks.js` | Pure in-memory task store: seeded tasks, completion, progress |
 | `public/` | Accessible static task board and styling |
 | `test/server.test.js` | HTTP behavior using Node's built-in test runner |
+| `test/tasks.test.js` | Task model behavior, independent of HTTP |
 | `.github/workflows/ci.yml` | Node 24 tests on pushes and pull requests to any branch |
 
 The later layers keep the model independent of HTTP, the API independent of the

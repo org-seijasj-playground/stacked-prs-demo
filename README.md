@@ -9,7 +9,9 @@ main <- demo/task-model <- demo/tasks-api <- demo/tasks-ui
 
 `main` is intentionally a working **static preview**. The demo branches add an
 in-memory task model, an HTTP API, and an interactive interface, in that order.
-The prepared stack is left open and unmerged for review.
+The prepared stack is left open and unmerged for review. It is native
+[stack #4](https://github.com/org-seijasj-playground/stacked-prs-demo/stack/4): [#1](https://github.com/org-seijasj-playground/stacked-prs-demo/pull/1) model, [#2](https://github.com/org-seijasj-playground/stacked-prs-demo/pull/2) API, and
+[#3](https://github.com/org-seijasj-playground/stacked-prs-demo/pull/3) UI.
 
 ## Run locally
 

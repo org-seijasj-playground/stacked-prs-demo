@@ -17,11 +17,28 @@ only its own layer's diff, while checking out the top gives me the whole feature
 A branch chain alone is not proof of a native GitHub stack: I also check that the
 PRs have native stack navigation.
 
-| Layer | What I ask reviewers to focus on |
-| --- | --- |
-| Model | Seeded tasks, stable IDs, completion behavior, pure model tests |
-| API | `GET /api/tasks`, `PATCH /api/tasks/:id`, validation and HTTP tests |
-| UI | Completion controls, progress, filtering, loading and error feedback |
+## The prepared stack
+
+GitHub links these PRs as native [stack #4](https://github.com/org-seijasj-playground/stacked-prs-demo/stack/4). I created them with
+`gh stack init` and `gh stack submit`. They stay open and unmerged.
+
+| Layer | PR and branch | Files in its diff | What I ask reviewers to focus on |
+| --- | --- | --- | --- |
+| Model | [#1](https://github.com/org-seijasj-playground/stacked-prs-demo/pull/1) `demo/task-model` → `main` | `src/tasks.js`, `test/tasks.test.js` | Seeded tasks, stable IDs, completion behavior, pure model tests |
+| API | [#2](https://github.com/org-seijasj-playground/stacked-prs-demo/pull/2) `demo/tasks-api` → `demo/task-model` | `src/server.js`, `test/api.test.js` | `GET /api/tasks`, `GET`/`PATCH /api/tasks/:id`, validation and HTTP tests |
+| UI | [#3](https://github.com/org-seijasj-playground/stacked-prs-demo/pull/3) `demo/tasks-ui` → `demo/tasks-api` | `public/app.js`, `public/board.js`, `public/index.html`, `public/styles.css`, `src/server.js`, `test/board.test.js`, `test/server.test.js` | Completion controls, progress, filtering, loading and error feedback |
+
+Each layer also adds one or two rows to the README's structure table. The
+contracts are:
+
+- **Model:** `createTaskStore(seed)` returns `list()`, `get(id)`,
+  `setDone(id, done)`, `complete(id)`, and `progress()`. Tasks have the shape
+  `{ id, title, done }`.
+- **API:** `createApp({ store })`. `GET /api/tasks` returns `{ tasks, progress }`.
+  `PATCH /api/tasks/:id` takes `{"done": true|false}` and returns 200, 400, 404,
+  or 415.
+- **UI:** `public/app.js` calls the API. `public/board.js` holds the pure filter and
+  progress helpers. The progress line is an `aria-live` region.
 
 `main` runs without any of these additions. It serves a static preview and a
 health endpoint. The completed demo is in-memory: restarting resets task changes.
@@ -78,11 +95,12 @@ npm test
 gh pr list --state open --json number,title,headRefName,baseRefName,url
 ```
 
-I copy the **actual top PR URL** from that output and adopt its existing stack.
-I replace `TOP_PR_URL` below with that URL; I do not guess a PR number.
+I confirm in that output that the top PR is still [#3](https://github.com/org-seijasj-playground/stacked-prs-demo/pull/3) with head
+`demo/tasks-ui`. If the PRs have changed, I use the actual top PR URL from the
+output instead of guessing. Then I adopt the existing stack:
 
 ```sh
-gh stack checkout TOP_PR_URL
+gh stack checkout https://github.com/org-seijasj-playground/stacked-prs-demo/pull/3
 gh stack view --json
 gh stack top
 npm test
@@ -112,15 +130,16 @@ at startup, so a running process is not a reliable view of a different branch.
 
 ## 2:00-6:00: review on GitHub
 
-I open the top PR URL from the preflight output in GitHub:
+I open the top PR, [#3](https://github.com/org-seijasj-playground/stacked-prs-demo/pull/3), in GitHub:
 
 1. I use its native stack navigation to move down to the model PR and back up.
-   The documented stack icon and stack map show layer order and status. I use
+   The documented stack icon (it reads 3/3 on the top PR) and the stack map
+   show layer order and status. I use
    the controls actually present, rather than promising a particular layout. [2]
 2. I open **Files changed** for each PR. I point out that the UI PR is compared
    with the API branch, not directly with `main`: the model is context, not
    duplicated review work. [5]
-3. I leave a model-layer comment: "Please document that task IDs stay stable
+3. On [#1](https://github.com/org-seijasj-playground/stacked-prs-demo/pull/1) I leave a model-layer comment: "Please document that task IDs stay stable
    when completion changes." I explain that review feedback belongs to the layer
    that owns the concern, even when I am currently developing the UI.
 4. I show checks and review status per layer. The trunk's protections apply to
@@ -152,7 +171,7 @@ printf '%s\n' \
   '# Task model contract' \
   '' \
   'Task IDs stay stable when completion changes.' \
-  'Completion is represented by the completed boolean field.' \
+  'Completion is represented by the done boolean field.' \
   > docs/TASK-MODEL.md
 git add docs/TASK-MODEL.md
 git commit -m "Document stable task IDs after model review"
@@ -199,7 +218,7 @@ I show the active branch indicator and open the model, API, and UI code while
 navigating. For a live edit I use the exact model-review change above in the
 integrated terminal, then the same upstack rebase and push commands.
 
-In the **GitHub Pull Requests and Issues** extension I open the model PR's
+In the **GitHub Pull Requests and Issues** extension I open the model PR, #1, read its
 description, inspect its changed files, and add or submit a review comment. If I
 need its local **Review Mode**, I preserve edits first, select **Checkout**, and
 inspect **Changes in Pull Request**. I exit Review Mode before resuming CLI stack

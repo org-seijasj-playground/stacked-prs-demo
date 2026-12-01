@@ -23,6 +23,8 @@ npm start
 ```
 
 I open <http://127.0.0.1:3000>. `GET /health` returns `{"status":"ok"}`.
+`GET /api/tasks` lists tasks and progress; `PATCH /api/tasks/:id` with
+`{"done": true}` or `{"done": false}` changes one task in memory.
 I can choose a different port with `PORT=3001 npm start` on macOS/Linux.
 I stop the server with Ctrl+C. Each process starts fresh; this sample has no
 database, accounts, or production persistence.
@@ -39,11 +41,12 @@ repeat-run recipe with unique branch names and an explicitly optional merge demo
 | Location | Responsibility |
 | --- | --- |
 | `src/index.js` | Local server startup and port configuration |
-| `src/server.js` | HTTP server factory, static assets, health endpoint |
+| `src/server.js` | HTTP server factory, static assets, health endpoint, task API |
 | `src/tasks.js` | Pure in-memory task store: seeded tasks, completion, progress |
 | `public/` | Accessible static task board and styling |
 | `test/server.test.js` | HTTP behavior using Node's built-in test runner |
 | `test/tasks.test.js` | Task model behavior, independent of HTTP |
+| `test/api.test.js` | `GET /api/tasks`, `GET`/`PATCH /api/tasks/:id`, validation |
 | `.github/workflows/ci.yml` | Node 24 tests on pushes and pull requests to any branch |
 
 The later layers keep the model independent of HTTP, the API independent of the
